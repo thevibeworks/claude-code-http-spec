@@ -1,0 +1,37 @@
+# Release manifest
+resolved_version: 2.1.337
+requested: 2.1.337
+recorded_at: 2026-12-19T18:14:57Z
+dist_tags: {
+  "latest": "2.1.353",
+  "stable": "2.1.352",
+  "next": "2.1.353"
+}
+
+[wrapper]
+package: @anthropic-ai/claude-code@2.1.337
+tarball: anthropic-ai-claude-code-2.1.337.tgz
+tarball_bytes: 32762
+sha512: 26e1fbc48e88cccb693866e504540c37d9005b0f561d3e4757caa48362133408d5ff9ecd74bc860124007e6d3594d0e5e6d9d170fd431e707e9beb15990e060b
+unpacked_files:
+  147	./package/LICENSE.md
+  2037	./package/README.md
+  500	./package/bin/claude.exe
+  10656	./package/cli-wrapper.cjs
+  14387	./package/install.cjs
+  1476	./package/package.json
+  181745	./package/sdk-tools.d.ts
+
+[linux-x64]
+package: @anthropic-ai/claude-code-linux-x64@2.1.337
+tarball: anthropic-ai-claude-code-linux-x64-2.1.337.tgz
+tarball_bytes: 196161336
+sha512: 59c7bf0000cf552b17e2dc55b1bb5a8d0f1d1e0a94668e493fa0ec913f750541c432c9f394ee28a1d64c5e973cb2496531f21d8fab37b1de8294643a79b9ce02
+unpacked_files:
+  147	./package/LICENSE.md
+  150	./package/README.md
+  428306920	./package/claude
+  289	./package/package.json
+binary: package/claude
+binary_bytes: 428306920
+
