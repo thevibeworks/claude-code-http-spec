@@ -4,7 +4,7 @@
 > `@anthropic-ai/claude-code` release talks to.
 
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![version](https://img.shields.io/badge/documented-v2.1.323-success)](extractions/v2.1.323/SUMMARY.md)
+[![version](https://img.shields.io/badge/documented-v2.1.337-success)](extractions/v2.1.337/SUMMARY.md)
 [![deps](https://img.shields.io/badge/deps-strings%20%2B%20rg-blue)](scripts/)
 
 This repo documents which API paths, beta flags, headers, OAuth scopes, and
@@ -19,13 +19,20 @@ credentials. The output is plain text you can diff across versions.
 
 ## Currently Documented
 
-**v2.1.323** — see [extractions/v2.1.323/SUMMARY.md](extractions/v2.1.323/SUMMARY.md)
-and [COMPARE.txt](extractions/v2.1.323/COMPARE.txt).
-150 API path literals and 58 beta-flag pattern matches; 15 paths added and 1
-removed, 4 beta flags added since v2.1.303, the previous extraction. These are
-the raw automated extraction: its SUMMARY notes are still `TODO(review)`. The
-counts were checked against the series (102 paths at v2.1.263, rising each
-release since); the individual entries have not been reviewed by hand.
+**v2.1.337** — see [extractions/v2.1.337/SUMMARY.md](extractions/v2.1.337/SUMMARY.md)
+and [COMPARE.txt](extractions/v2.1.337/COMPARE.txt).
+162 API path literals and 64 beta-flag pattern matches. Since v2.1.325, the
+previous extraction, 13 paths were added and 4 removed, and 7 beta flags were
+added and 1 removed. This is the raw automated extraction: its SUMMARY notes
+are still `TODO(review)`. The counts were checked against the series (102
+paths at v2.1.263, rising each release since); the individual entries have
+not been reviewed by hand.
+
+**Releases after v2.1.337 are not documented yet.** From v2.1.339 the binary
+stores its strings without the quote delimiters the extractor reads, so it
+finds almost nothing (2 of 153 paths at v2.1.353). Gate (g) now refuses an
+extraction like that instead of publishing it. Tracked in
+[#27](https://github.com/thevibeworks/claude-code-http-spec/issues/27).
 
 The curated layer (`calls/*.txt`, `specs/*.http`, the gateway protocol doc) was
 last brought up to date at **v2.1.197**.
@@ -111,6 +118,7 @@ patterns apply to that file (`rg '/api/oauth/profile' package/cli.js`).
 | d | `SUMMARY.md` counts match the raw file line counts. |
 | e | All raw lists are byte-sorted-unique. |
 | f | File-size / line-length cap (rejects multi-MB bundled lines). |
+| g | No collapse: a raw list may not lose more than 33% of the previous release's entries. Real releases have never lost more than 16%. A bigger loss means the extractor stopped reading the binary, even when (a)-(f) pass. |
 
 ## Layout
 
