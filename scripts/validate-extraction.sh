@@ -12,6 +12,8 @@
 #   (d) SUMMARY.md counts must match raw file line counts.
 #   (e) All raw lists must be byte-sorted-unique.
 #   (f) File-size cap: reject multi-MB bundled lines / oversized call files.
+#   (g) No collapse: a raw list may not lose more than MAX_REMOVED_PCT of
+#       the previous release's entries.
 #
 # Pin LC_ALL=C globally so sort and comm are byte-deterministic. An ambient
 # UTF-8 locale makes comm fabricate phantom diffs; that is the #1 footgun here.
@@ -20,7 +22,7 @@ set -eu
 export LC_ALL=C
 
 prog=${0##*/}
-VERSION=1.0.0
+VERSION=1.1.0
 
 # --- Public model allowlist -------------------------------------------------
 # Released, public model families. A codename NOT matching this set is treated
@@ -34,6 +36,13 @@ MODEL_TOKEN_RE='claude-[a-z]+-[0-9a-z][0-9a-z-]*'
 # --- Size caps (per current, tidy releases) --------------------------------
 MAX_FILE_BYTES=1048576   # 1 MB per extraction file
 MAX_LINE_BYTES=8192      # 8 KB per line (catches bundled minified blobs)
+
+# --- Collapse cap (gate g) ---------------------------------------------------
+# Real releases churn little. Across the binary-era extractions (v2.1.170
+# to v2.1.325) the most any list lost was 9 of 54 beta flags (16%, at
+# v2.1.251); paths never lost more than 4%. A bigger loss means the
+# extractor stopped reading the binary.
+MAX_REMOVED_PCT=33
 
 log()  { printf '%s\n' "$*"; }
 ok()   { printf 'OK    %s\n' "$*"; }
@@ -183,6 +192,38 @@ else
   }
   check_count "Paths" "$DIR/raw/paths.txt"
   check_count "Beta flags" "$DIR/raw/beta_flags.txt"
+fi
+
+# --- Gate (g): no collapse against the previous release --------------------
+# A changed binary format does not fail loudly: the extractor still exits 0
+# and writes fewer, mangled lines that pass (a)-(f). v2.1.353 packs its
+# string constants with no quote delimiters; extraction kept 2 of 153 paths
+# (both fused blobs) and beta flags came back glued to their neighbours
+# ("apieffort-2025-11-24"). Gates (a)-(f) all passed it.
+log ""
+log "[g] no collapse vs the previous release"
+# shellcheck disable=SC2012  # dir names are v<semver>, written by this repo
+PREV=$(ls -1 extractions | sed -n 's/^v//p' \
+       | LC_ALL=C sort -t. -k1,1n -k2,2n -k3,3n \
+       | awk -v v="$VER" '$0 == v { print p; exit } { p = $0 }')
+if [ -z "$PREV" ]; then
+  warn "no earlier extraction; skipping collapse check"
+else
+  for name in paths.txt beta_flags.txt; do
+    prev_f="extractions/v${PREV}/raw/$name"
+    cur_f="$DIR/raw/$name"
+    [ -f "$prev_f" ] || { warn "v$PREV has no raw/$name; skipping"; continue; }
+    [ -f "$cur_f" ] || continue   # already failed in (e)
+    prev_n=$(wc -l < "$prev_f" | tr -d ' ')
+    [ "$prev_n" -gt 0 ] || continue
+    removed=$(comm -23 "$prev_f" "$cur_f" | wc -l | tr -d ' ')
+    pct=$((removed * 100 / prev_n))
+    if [ "$pct" -gt "$MAX_REMOVED_PCT" ]; then
+      fail "raw/$name lost $removed of $prev_n entries since v$PREV (${pct}% > ${MAX_REMOVED_PCT}%): the extractor no longer reads this release"
+    else
+      ok "raw/$name lost $removed of $prev_n entries since v$PREV (${pct}%)"
+    fi
+  done
 fi
 
 log ""
