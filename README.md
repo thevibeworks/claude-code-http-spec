@@ -4,7 +4,7 @@
 > `@anthropic-ai/claude-code` release talks to.
 
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![version](https://img.shields.io/badge/documented-v2.1.234-success)](extractions/v2.1.234/SUMMARY.md)
+[![version](https://img.shields.io/badge/documented-v2.1.337-success)](extractions/v2.1.337/SUMMARY.md)
 [![deps](https://img.shields.io/badge/deps-strings%20%2B%20rg%20%2B%20python3-blue)](scripts/)
 
 This repo documents which API paths, beta flags, headers, OAuth scopes, and
@@ -19,15 +19,26 @@ credentials. The output is plain text you can diff across versions.
 
 ## Currently Documented
 
-**v2.1.234** — see [extractions/v2.1.234/SUMMARY.md](extractions/v2.1.234/SUMMARY.md).
-101 API path literals (+33 vs v2.1.197), 53 beta flags (+9), and **242
-call-site routes** with method, beta flag, auth mode and timeout.
-`scripts/validate-spec.sh` reports 0 undocumented and 0 phantom endpoints for
-both specs.
+**v2.1.337** — see [extractions/v2.1.337/SUMMARY.md](extractions/v2.1.337/SUMMARY.md)
+and [COMPARE.txt](extractions/v2.1.337/COMPARE.txt).
+162 API path literals and 64 beta-flag pattern matches. Since v2.1.325, the
+previous extraction, 13 paths were added and 4 removed, and 7 beta flags were
+added and 1 removed. This is the raw automated extraction: its SUMMARY notes
+are still `TODO(review)`. The counts were checked against the series (102
+paths at v2.1.263, rising each release since); the individual entries have
+not been reviewed by hand.
 
-New families in this release: self-hosted runner pools, MCP tunnels, dreams,
-deployments, Design consent/grants, ultrareview quota, and a much larger frame
-(Artifact) surface.
+**Releases after v2.1.337 are not documented yet.** From v2.1.339 the binary
+stores its strings without the quote delimiters the extractor reads, so it
+finds almost nothing (2 of 153 paths at v2.1.353). Gate (g) now refuses an
+extraction like that instead of publishing it. Tracked in
+[#27](https://github.com/thevibeworks/claude-code-http-spec/issues/27).
+
+The curated layer (`calls/*.txt`, `specs/*.http`, the gateway protocol doc) is
+at **v2.1.234**: 101 API path literals, 53 beta flags, and **242 call-site
+routes** with method, beta flag, auth mode and timeout. `scripts/validate-spec.sh`
+reports 0 undocumented and 0 phantom endpoints for both specs against that
+release. See [extractions/v2.1.234/SUMMARY.md](extractions/v2.1.234/SUMMARY.md).
 
 The binary also embeds a complete, verbatim self-hosted gateway protocol
 specification (`CLAUDE_CODE_USE_GATEWAY`) — not inferred, the literal Markdown
@@ -56,11 +67,11 @@ the call site is right there:
 fs.get("/v1/ultrareview/quota", {auth: "teleport-org", timeout: 3000})
 ```
 
-From v2.1.234 on, methods, header sets, auth modes, timeouts and beta flags are
-read from the release being documented rather than carried forward from
-v2.1.76. `scripts/extract-routes.py` does it mechanically for every call site;
+The curated layer now reads methods, header sets, auth modes, timeouts and beta
+flags from v2.1.234 itself rather than carrying them forward from v2.1.76. `scripts/extract-routes.py` does it mechanically for every call site;
 `scripts/extract-calls.py` cuts the window when you want to read a body by
-hand. The same method works retroactively on older binaries.
+hand. The same method works retroactively on older binaries. It has not been run
+on releases after v2.1.234.
 
 **Auth modes.** The most useful thing this recovered: axios call sites name
 their auth mode, and the mode decides the entire header set.
@@ -158,6 +169,7 @@ patterns apply to that file (`rg '/api/oauth/profile' package/cli.js`).
 | d | `SUMMARY.md` counts match the raw file line counts. |
 | e | All raw lists are byte-sorted-unique. |
 | f | File-size / line-length cap (rejects multi-MB bundled lines). |
+| g | No collapse: a raw list may not lose more than 33% of the previous release's entries. Real releases have never lost more than 16%. A bigger loss means the extractor stopped reading the binary, even when (a)-(f) pass. |
 
 ## Layout
 

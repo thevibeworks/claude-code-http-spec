@@ -1,0 +1,37 @@
+## paths: 162 total, 13 added, 4 removed (v2.1.325 -> v2.1.337)
+
+### Added
+- "/api/claude_code/settings
+- "/api/oauth/account
+- "/api/oauth/org
+- "/api/oauth/organizations/:orgUUID/library_submissions
+- "/api/oauth/organizations/:orgUUID/plugins
+- "/api/oauth/organizations/:orgUUID/plugins/list-plugins?enabled_only=true&compact=false
+- "/api/oauth/usage?kind_fountain=1
+- "/api/v4/projects/FULL
+- "/api/v4/user
+- "/v1/claude/test/mcp
+- "/v1/code/agent-proxy/standalone
+- "/v1/code/runners/self-hosted/pools?limit=1&view=POOL_VIEW_SNAPSHOT
+- "/v1/messages/evaluate_safeguards
+
+### Removed
+- "/v1/me
+- "/v1/toolbox/shttp/mcp/{server_id}
+- "/v1/ultrareview/preflight
+- "/v1/ultrareview/quota
+
+## beta_flags: 64 total, 7 added, 1 removed (v2.1.325 -> v2.1.337)
+
+### Added
+- dangerous-tool-use-2026-10-15
+- dangerous-tool-use-classifier-tool-calls-2026-11-23
+- evaluate-safeguards-2026-11-21
+- k-2026-03-24
+- resumption-2026-10-08
+- subagent-review-2026-11-17
+- web-search-results-only-2026-11-15
+
+### Removed
+- alpha-2026-08-05
+
