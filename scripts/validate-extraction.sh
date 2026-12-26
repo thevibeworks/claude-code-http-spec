@@ -132,7 +132,8 @@ EOF
 # --- Gate (b): secrets / home-path scan ------------------------------------
 log ""
 log "[b] secrets / home-path scan"
-SECRET_RE='sk-[A-Za-z0-9]{20,}|Bearer [A-Za-z0-9._-]{20,}|refreshToken|/Users/|/home/|BEGIN (RSA |OPENSSH |)PRIVATE'
+# calls/*.txt masks unprintable bytes as dots, so a token must not start with one.
+SECRET_RE='sk-[A-Za-z0-9]{20,}|Bearer [A-Za-z0-9_-][A-Za-z0-9._-]{19,}|refreshToken|/Users/|/home/|BEGIN (RSA |OPENSSH |)PRIVATE'
 HITS=$(rg -n --no-heading -e "$SECRET_RE" "$DIR" 2>/dev/null || true)
 if [ -n "$HITS" ]; then
   fail "secret/home-path pattern found:"
@@ -151,6 +152,10 @@ for tok in $CANDIDATES; do
   # Ignore non-model artifacts that share the prefix.
   case "$tok" in
     claude-code-*) continue ;;
+    # An auth mode, an OAuth client name and one of our own spec files.
+    claude-ai-oauth|claude-cli-design-tool|claude-oauth-api) continue ;;
+    # Public since 2023, retired November 2024.
+    claude-instant-1) continue ;;
   esac
   if printf '%s\n' "$tok" | grep -qE "$ALLOW_RE"; then
     continue
